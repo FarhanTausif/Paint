@@ -31,9 +31,9 @@ public class PencilPaint extends PaintObject {
             int x = (int)points[pointIndex].getX();
             int y = (int)points[pointIndex].getY();
 			if(x - thickness / 2 < minX) minX = x - thickness / 2;
-			else if(x + thickness / 2 > maxX) maxX = x + thickness / 2;
+			if(x + thickness / 2 > maxX) maxX = x + thickness / 2;
 			if(y - thickness / 2 < minY) minY = y - thickness / 2;
-			else if(y + thickness / 2 > maxY) maxY = y + thickness / 2;
+			if(y + thickness / 2 > maxY) maxY = y + thickness / 2;
             
 		}
         

@@ -49,6 +49,8 @@ public class PaintObjectConstructor implements MouseListener, MouseMotionListene
         } catch(Exception exception) { 
         	System.err.println("There was a problem making the paint object.");
         }
+
+		if(temporaryObject == null) return;
         
         	temporaryObject.setColor(color);
         	temporaryObject.setThickness(thickness);
@@ -60,6 +62,8 @@ public class PaintObjectConstructor implements MouseListener, MouseMotionListene
     }
     
     public void mouseDragged(MouseEvent e) {
+
+		if(pointsGathered == null || temporaryObject == null) return;
         
         	pointsGathered.addElement(e.getPoint());
         	temporaryObject.define((Point[])pointsGathered.toArray(new Point[pointsGathered.size()]));
@@ -69,6 +73,8 @@ public class PaintObjectConstructor implements MouseListener, MouseMotionListene
     }
     
     	public void mouseReleased(MouseEvent e) {
+
+		if(pointsGathered == null || temporaryObject == null) return;
         
     		pointsGathered.addElement(e.getPoint());
     		temporaryObject.define((Point[])pointsGathered.toArray(new Point[pointsGathered.size()]));
@@ -82,12 +88,15 @@ public class PaintObjectConstructor implements MouseListener, MouseMotionListene
     
     private PaintObject makeHoveringPrototype(Point p) {
     	
+		if(paintObjectClass == null) return null;
+
 		PaintObject prototype = null;
 		try {
 			prototype = (PaintObject)paintObjectClass.newInstance();
 		} catch(Exception exception) {
 			System.err.println("There was a problem making the paint object.");
 		}
+		if(prototype == null) return null;
 		Point[] points = new Point[2];
 		points[0] = points[1] = p;
 		prototype.define(points);

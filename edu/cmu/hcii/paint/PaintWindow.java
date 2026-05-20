@@ -13,6 +13,8 @@ public class PaintWindow extends JFrame implements PaintObjectConstructorListene
     private JPanel toolPanel;
     private JPanel rPanel, gPanel, bPanel;
     private JSlider rSlider, bSlider, gSlider;
+    private JPanel thicknessPanel;
+    private JSlider thicknessSlider;
     private JPanel colorPanel;
     private JPanel controlPanel;
 	private JScrollPane canvasPane;
@@ -26,11 +28,20 @@ public class PaintWindow extends JFrame implements PaintObjectConstructorListene
         
         public void stateChanged(ChangeEvent changeEvent) {
             
-	        objectConstructor.setColor(new Color(rSlider.getValue(), gSlider.getValue(), gSlider.getValue()));
-            repaint();
+	        objectConstructor.setColor(new Color(rSlider.getValue(), gSlider.getValue(), bSlider.getValue()));
+            currentColorComponent.repaint();
             
         }
     };
+
+    private ChangeListener thicknessChangeListener = new ChangeListener() {
+        
+    public void stateChanged(ChangeEvent changeEvent) {
+            
+        objectConstructor.setThickness(thicknessSlider.getValue());
+            
+    }
+};
     
     private JComponent currentColorComponent = new JComponent() {
         public void paintComponent(Graphics g) {
@@ -71,7 +82,7 @@ public class PaintWindow extends JFrame implements PaintObjectConstructorListene
         pencilButton.setSelected(true);
         eraserButton = new JRadioButton(actions.eraserAction);
         eraserButton.setOpaque(false);
-        lineButton = new JRadioButton("Line");
+        lineButton = new JRadioButton(actions.lineAction);
         lineButton.setOpaque(false);
         
         toolButtonGroup = new ButtonGroup();
@@ -118,6 +129,14 @@ public class PaintWindow extends JFrame implements PaintObjectConstructorListene
         colorPanel.add(bPanel);
         currentColorComponent.setPreferredSize(new Dimension(100, 50));
         colorPanel.add(currentColorComponent);
+
+        thicknessPanel = new JPanel(new FlowLayout());
+        thicknessPanel.setOpaque(false);
+        thicknessPanel.add(new JLabel("Thickness"));
+        thicknessSlider = new JSlider(1, 50, 5);
+        thicknessSlider.setOpaque(false);
+        thicknessSlider.addChangeListener(thicknessChangeListener);
+        thicknessPanel.add(thicknessSlider);
                 
         controlPanel = new JPanel();
         GridBagLayout controlPanelGridBag = new GridBagLayout();
@@ -128,11 +147,13 @@ public class PaintWindow extends JFrame implements PaintObjectConstructorListene
         constraints.insets = new Insets(5, 5, 5, 5);
         controlPanelGridBag.setConstraints(toolPanel, constraints);        
         controlPanelGridBag.setConstraints(colorPanel, constraints);        
+        controlPanelGridBag.setConstraints(thicknessPanel, constraints);
         controlPanelGridBag.setConstraints(clearUndoPanel, constraints);        
         controlPanel.setLayout(controlPanelGridBag);
         controlPanel.setOpaque(false);
         controlPanel.add(toolPanel);
         controlPanel.add(colorPanel);
+        controlPanel.add(thicknessPanel);
         controlPanel.add(clearUndoPanel);
         
         canvasPane = new JScrollPane(canvas);
@@ -169,14 +190,15 @@ public class PaintWindow extends JFrame implements PaintObjectConstructorListene
     public void undo() { 
         
         canvas.undo(); 
-        if(canvas.sizeOfHistory() == 0) actions.undoAction.setEnabled(false);
+        actions.undoAction.setEnabled(canvas.sizeOfHistory() > 0);
     
     }
     
     public void clear() { 
         
         canvas.clear(); 
-    
+        actions.undoAction.setEnabled(canvas.sizeOfHistory() > 0);
+
     }
     
     public void constructionBeginning(PaintObject temporaryObject) {
